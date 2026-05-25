@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  # ---- POSTGRESQL VERİTABANI SERVİSİ ----
+  db:
+    image: postgres:15
+    container_name: imu_postgres_live
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: epfjayxdogkbgumn # Senin veritabanı şifren
+      POSTGRES_DB: imu_academic_portal
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # ---- FASTAPI BACKEND SERVİSİ ----
+  backend:
+    build: .
+    container_name: imu_backend_live
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_HOST=db # Docker içi ağda veritabanına ismiyle bağlanır
+      - DB_USER=postgres
+      - DB_PASSWORD=epfjayxdogkbgumn
+      - DB_NAME=imu_academic_portal
+    depends_on:
+      - db
+    volumes:
+      - ./yuklemeler:/app/yuklemeler
+
+volumes:
+  postgres_data:
